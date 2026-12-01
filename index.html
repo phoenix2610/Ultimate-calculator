@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="gold">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ultimate Calculator</title>
+  <meta name="description" content="320+ calculators and unit converters: finance, loans, mortgage, compound interest, investing, tax, health, math, scientific & graphing, statistics, physics, chemistry, electronics and more — with live charts and step-by-step working.">
+  <meta name="theme-color" content="#17181a">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/simple.css">
+</head>
+<body>
+
+  <aside id="sidebar" class="sidebar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold-2)"/><stop offset="1" stop-color="var(--gold-3)"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="none" stroke="url(#bg1)" stroke-width="1.6"/><path d="M12 14h7M15.5 10.5v7M22 14h6M12.5 25.5l5 5M17.5 25.5l-5 5M22 26h6M22 30h6" stroke="url(#bg1)" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text"><b>Ultimate</b><em>Calculator</em></span>
+    </a>
+    <button id="sideSearch" class="side-search" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search…</span><kbd id="kbd">Ctrl K</kbd></button>
+    <nav id="nav" class="nav" aria-label="Categories"></nav>
+    <div class="side-foot">
+      <button id="sideSettings" class="side-set" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Preferences</button>
+    </div>
+  </aside>
+  <div id="scrim" class="scrim"></div>
+
+  <div id="main" class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Open menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <a class="top-brand" href="#/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="11" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 14h7M15.5 10.5v7M22 14h6M12.5 25.5l5 5M17.5 25.5l-5 5M22 26h6M22 30h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Calculator</b></a>
+      <nav id="topnav" class="topnav" aria-label="Calculators"></nav>
+      <button id="searchBtn" class="top-search" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <div class="top-actions">
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme"></button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Preferences"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      </div>
+    </header>
+    <main id="view" class="view"></main>
+  </div>
+
+  <div id="palette" class="palette" hidden>
+    <div class="pal-box" role="dialog" aria-label="Search calculators">
+      <div class="pal-search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="palInput" type="text" placeholder="Search calculators… or type a math expression" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+      <div id="palList" class="pal-list"></div>
+      <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="js/core/util.js"></script>
+  <script src="js/core/expr.js"></script>
+  <script src="js/core/registry.js"></script>
+  <script src="js/core/icons.js"></script>
+  <script src="js/core/charts.js"></script>
+  <script src="js/special/scientific.js"></script>
+  <script src="js/special/graphing.js"></script>
+  <script src="js/calcs/loans.js"></script>
+  <script src="js/calcs/investing.js"></script>
+  <script src="js/calcs/finance.js"></script>
+  <script src="js/calcs/business.js"></script>
+  <script src="js/calcs/tax.js"></script>
+  <script src="js/calcs/health.js"></script>
+  <script src="js/calcs/fitness.js"></script>
+  <script src="js/calcs/math.js"></script>
+  <script src="js/calcs/algebra.js"></script>
+  <script src="js/calcs/stats.js"></script>
+  <script src="js/calcs/geometry.js"></script>
+  <script src="js/calcs/units.js"></script>
+  <script src="js/special/currency.js"></script>
+  <script src="js/calcs/datetime.js"></script>
+  <script src="js/calcs/physics.js"></script>
+  <script src="js/calcs/chemistry.js"></script>
+  <script src="js/calcs/electronics.js"></script>
+  <script src="js/calcs/tech.js"></script>
+  <script src="js/calcs/construction.js"></script>
+  <script src="js/calcs/weather.js"></script>
+  <script src="js/calcs/everyday.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
