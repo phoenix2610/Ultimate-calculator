@@ -1,6 +1,8 @@
 # Ultimate Calculator
 
-324 calculators and converters across 20 categories in one web app that also works offline. Results update as you type, with charts, tables and step-by-step working. It is plain HTML, CSS and JavaScript, with no framework and no build step.
+**Live at [www.324calculators.online](https://www.324calculators.online)**
+
+324 calculators and converters across 20 categories in one web app that also works offline. Results update as you type, with charts, tables and step-by-step working. It is plain HTML, CSS and JavaScript, with no framework.
 
 ![Scrolling the home page: search, popular calculators and the category list](assets/readme/tour.gif)
 
@@ -62,12 +64,14 @@ Loan/EMI, mortgage (PITI, PMI, extra payments), compound interest, SIP, retireme
 
 ## Running it
 
-There is no build step. Serve the folder with any static server:
+No build is needed to run it locally. Serve the folder with any static server:
 
 ```sh
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
+
+The deployed site is built with `node tools/build.mjs`, which writes `dist/`: a page with its own URL for every calculator and category (such as `/c/loan`), plus `sitemap.xml` and `robots.txt`. Vercel runs it on each deploy, so new calculators are added to the sitemap automatically. Run locally, the app uses `#/c/loan` style links instead.
 
 All calculations run in your browser. The app makes only two kinds of network request: Google Fonts, and exchange rates for the currency converter, which come from open.er-api.com and fall back to frankfurter.app. A service worker caches the app after the first visit, so it keeps working offline.
 
@@ -89,6 +93,8 @@ js/app.js               routing, forms, results, command palette, settings
 js/special/             scientific, graphing and currency tools
 js/calcs/               one file per category
 vendor/                 Chart.js 4.4.1
+tools/build.mjs         builds the deployed site, sitemap and robots.txt
+vercel.json             Vercel build settings
 ```
 
 ## Adding a calculator

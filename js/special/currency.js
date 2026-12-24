@@ -67,7 +67,7 @@
           cell.addEventListener('dblclick', () => { toSel.value = c; update(); history(); });
           table.append(cell);
         });
-        try { window.history.replaceState(null, '', '#/c/currency?v=' + encodeURIComponent(amt.value) + '&from=' + f + '&to=' + t); } catch (e) {  }
+        try { window.history.replaceState(null, '', UC.url('/c/currency?v=') + encodeURIComponent(amt.value) + '&from=' + f + '&to=' + t); } catch (e) {  }
       }
       async function history() {
         const f = fromSel.value, t = toSel.value;

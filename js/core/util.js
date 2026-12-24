@@ -2,6 +2,10 @@ window.UC = window.UC || {};
 (function (UC) {
   'use strict';
 
+  UC.paths = document.documentElement.hasAttribute('data-paths');
+  UC.url = (path) => (UC.paths ? '' : '#') + path;
+  UC.here = () => (UC.paths ? location.pathname + location.search : location.hash);
+
   UC.store = {
     get(k, d) {
       try { const v = localStorage.getItem('uc:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }

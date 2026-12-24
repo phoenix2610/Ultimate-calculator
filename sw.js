@@ -1,4 +1,4 @@
-const CACHE = 'uc-v3';
+const CACHE = 'uc-v4';
 const CORE = [
   './', 'index.html', 'css/app.css', 'css/simple.css', 'js/core/icons.js', 'manifest.webmanifest', 'assets/icon.svg', 'vendor/chart.umd.min.js',
   'js/core/util.js', 'js/core/expr.js', 'js/core/registry.js', 'js/core/charts.js', 'js/app.js',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   if (!sameOrigin && !fonts) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const hit = await cache.match(req, { ignoreSearch: sameOrigin });
-    const fresh = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; }).catch(() => hit);
+    const fresh = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; }).catch(() => hit || (req.mode === 'navigate' ? cache.match('./') : Response.error()));
     return hit || fresh;
   }));
 });

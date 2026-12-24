@@ -68,7 +68,7 @@
       function compileAll() { st.fns.forEach(compileOne); persist(); drawList(); draw(); analyse(); }
       function persist() {
         UC.store.set('graphFns', st.fns.map((f) => f.src));
-        try { history.replaceState(null, '', '#/c/graphing?f=' + encodeURIComponent(st.fns.map((f) => f.src).filter(Boolean).join(';'))); } catch (e) {  }
+        try { history.replaceState(null, '', UC.url('/c/graphing?f=') + encodeURIComponent(st.fns.map((f) => f.src).filter(Boolean).join(';'))); } catch (e) {  }
       }
       let tm;
       function schedule() { draw(); clearTimeout(tm); tm = setTimeout(analyse, 220); }

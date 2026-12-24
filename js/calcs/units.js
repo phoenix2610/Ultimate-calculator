@@ -158,7 +158,7 @@
         cell.addEventListener('dblclick', () => { toSel.value = u[0]; update(); });
         grid.append(cell);
       });
-      try { history.replaceState(null, '', '#/c/unit-' + key + '?v=' + encodeURIComponent(input.value) + '&from=' + encodeURIComponent(fromSel.value) + '&to=' + encodeURIComponent(toSel.value)); } catch (e) {  }
+      try { history.replaceState(null, '', UC.url('/c/unit-') + key + '?v=' + encodeURIComponent(input.value) + '&from=' + encodeURIComponent(fromSel.value) + '&to=' + encodeURIComponent(toSel.value)); } catch (e) {  }
     }
     [input, filter].forEach((e) => e.addEventListener('input', update));
     [fromSel, toSel].forEach((e) => e.addEventListener('change', update));

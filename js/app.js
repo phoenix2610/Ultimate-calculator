@@ -23,7 +23,7 @@
   }
 
   function parseHash() {
-    const raw = location.hash.replace(/^#/, '') || '/';
+    const raw = UC.here().replace(/^#/, '') || '/';
     const [path, qs] = raw.split('?');
     const params = {};
     if (qs) for (const part of qs.split('&')) {
@@ -33,7 +33,26 @@
     return { parts: path.split('/').filter(Boolean), params };
   }
 
-  function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+  function go(url) {
+    if (UC.here() === url) route();
+    else if (UC.paths) { history.pushState(null, '', url); route(); }
+    else location.hash = url;
+  }
+
+  function upgradeHash() {
+    if (!UC.paths || !/^#\//.test(location.hash)) return false;
+    history.replaceState(null, '', location.hash.slice(1));
+    return true;
+  }
+
+  function followLink(e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+    if (!/^\/($|c\/|cat\/|all$|favorites$)/.test(a.pathname)) return;
+    e.preventDefault();
+    go(a.pathname + a.search);
+  }
   UC.go = go;
 
   function route() {
@@ -71,15 +90,15 @@
     nav.innerHTML = '';
     const link = (key, href, ic, label, count) => h('a', { href, 'data-key': key, html: icon(ic) + '<span>' + esc(label) + '</span>' + (count != null ? '<em>' + count + '</em>' : '') });
     nav.append(
-      link('home', '#/', 'home', 'Home'),
-      link('all', '#/all', 'grid', 'All calculators', UC.calcs.length),
-      link('favorites', '#/favorites', 'star', 'Favorites', state.favs.length || null),
+      link('home', UC.url('/'), 'home', 'Home'),
+      link('all', UC.url('/all'), 'grid', 'All calculators', UC.calcs.length),
+      link('favorites', UC.url('/favorites'), 'star', 'Favorites', state.favs.length || null),
       h('div', { class: 'nav-label', text: 'Categories' })
     );
     for (const c of UC.cats) {
       const n = UC.inCat(c.id).length;
       if (!n) continue;
-      nav.append(link('cat:' + c.id, '#/cat/' + c.id, c.icon, c.name, n));
+      nav.append(link('cat:' + c.id, UC.url('/cat/') + c.id, c.icon, c.name, n));
     }
   }
   const NAV_GROUPS = [
@@ -101,9 +120,9 @@
         const list = UC.inCat(id).slice().sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
         const shown = list.slice(0, 8);
         return h('div', { class: 'tn-col', style: '--h:' + c.hue },
-          h('a', { class: 'tn-head', href: '#/cat/' + id, html: '<span class="mono sm" style="--h:' + c.hue + '">' + icon(c.icon) + '</span>' + esc(c.name) }),
-          shown.map((d) => h('a', { class: 'tn-link', href: '#/c/' + d.id, text: d.name })),
-          list.length > shown.length ? h('a', { class: 'tn-more', href: '#/cat/' + id, text: 'All ' + list.length + ' →' }) : null
+          h('a', { class: 'tn-head', href: UC.url('/cat/') + id, html: '<span class="mono sm" style="--h:' + c.hue + '">' + icon(c.icon) + '</span>' + esc(c.name) }),
+          shown.map((d) => h('a', { class: 'tn-link', href: UC.url('/c/') + d.id, text: d.name })),
+          list.length > shown.length ? h('a', { class: 'tn-more', href: UC.url('/cat/') + id, text: 'All ' + list.length + ' →' }) : null
         );
       });
       const item = h('div', { class: 'tn-item' },
@@ -112,7 +131,7 @@
       );
       nav.append(item);
     }
-    nav.append(h('a', { class: 'tn-btn tn-plain', href: '#/all', text: 'All' }));
+    nav.append(h('a', { class: 'tn-btn tn-plain', href: UC.url('/all'), text: 'All' }));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.add('tn-closed'); document.activeElement && document.activeElement.blur(); } });
     nav.addEventListener('mouseleave', () => nav.classList.remove('tn-closed'));
   }
@@ -125,11 +144,11 @@
   }
   function calcTile(def) {
     const fav = state.favs.includes(def.id);
-    return h('a', { class: 'tile', href: '#/c/' + def.id, html: monogram(def) + '<div class="tile-t"><b>' + esc(def.name) + (fav ? ' <i class="fav-dot">★</i>' : '') + '</b><span>' + esc(def.desc || '') + '</span></div>' });
+    return h('a', { class: 'tile', href: UC.url('/c/') + def.id, html: monogram(def) + '<div class="tile-t"><b>' + esc(def.name) + (fav ? ' <i class="fav-dot">★</i>' : '') + '</b><span>' + esc(def.desc || '') + '</span></div>' });
   }
 
   function renderHome() {
-    document.title = 'Ultimate Calculator';
+    document.title = 'Ultimate Calculator — ' + UC.calcs.length + ' free online calculators & converters';
     const view = $('#view');
     view.append(h('section', { class: 'hero' },
       h('h1', { text: 'What do you want to calculate?' }),
@@ -142,21 +161,21 @@
     const favs = state.favs.map((id) => UC.byId[id]).filter(Boolean);
     if (favs.length) view.append(section('Your favorites', '', h('div', { class: 'tile-grid' }, favs.map(calcTile))));
     const rec = state.recents.map((id) => UC.byId[id]).filter(Boolean).slice(0, 8);
-    if (rec.length) view.append(section('Recently used', '', h('div', { class: 'chip-row' }, rec.map((d) => h('a', { class: 'chip', href: '#/c/' + d.id, html: monogram(d) + esc(d.name) })))));
+    if (rec.length) view.append(section('Recently used', '', h('div', { class: 'chip-row' }, rec.map((d) => h('a', { class: 'chip', href: UC.url('/c/') + d.id, html: monogram(d) + esc(d.name) })))));
 
     const grid = h('div', { class: 'cat-grid' });
     for (const c of UC.cats) {
       const list = UC.inCat(c.id);
       if (!list.length) continue;
       const card = h('div', { class: 'cat-card', style: '--h:' + c.hue },
-        h('a', { class: 'cat-head', href: '#/cat/' + c.id, html: '<span class="cat-ico">' + icon(c.icon) + '</span><div><b>' + esc(c.name) + '</b><span>' + list.length + ' calculators</span></div>' + icon('arrow', 'go') }),
+        h('a', { class: 'cat-head', href: UC.url('/cat/') + c.id, html: '<span class="cat-ico">' + icon(c.icon) + '</span><div><b>' + esc(c.name) + '</b><span>' + list.length + ' calculators</span></div>' + icon('arrow', 'go') }),
         h('p', { text: c.blurb }),
-        h('div', { class: 'cat-links' }, list.slice(0, 6).map((d) => h('a', { href: '#/c/' + d.id, text: d.name })))
+        h('div', { class: 'cat-links' }, list.slice(0, 6).map((d) => h('a', { href: UC.url('/c/') + d.id, text: d.name })))
       );
       grid.append(card);
     }
     view.append(section('Categories', '', grid));
-    view.append(h('footer', { class: 'foot', html: 'Everything runs in your browser · <a href="#/all">Browse all ' + UC.calcs.length + ' calculators</a>' }));
+    view.append(h('footer', { class: 'foot', html: 'Everything runs in your browser · <a href="' + UC.url('/all') + '\">Browse all ' + UC.calcs.length + ' calculators</a>' }));
   }
   function heroShowcase() {
     const inp = h('input', { class: 'hs-input', type: 'text', value: '1500 × 1.08^10', spellcheck: 'false', 'aria-label': 'Quick calculation' });
@@ -181,12 +200,12 @@
       meta.innerHTML = '<div><span>Invest ' + UC.fmt.money0(P) + '/mo for ' + n + ' yrs at ' + rate.value + '%</span><b>' + UC.fmt.money0(max) + '</b></div><div><span>You put in</span><em>' + UC.fmt.money0(P * n * 12) + '</em></div><div><span>Growth</span><em class="tone-good">+' + UC.fmt.money0(max - P * n * 12) + '</em></div>';
     };
     inp.addEventListener('input', calc);
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go('#/c/scientific?e=' + encodeURIComponent(inp.value)); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(UC.url('/c/scientific?e=') + encodeURIComponent(inp.value)); });
     [yrs, rate].forEach((x) => x.addEventListener('input', grow));
     calc(); grow();
     return h('aside', { class: 'hero-show' },
       h('div', { class: 'hs-card hs-calc' }, h('div', { class: 'hs-lbl', html: icon('calc') + 'Quick calc <em>try anything — sin 30, 5!, 2^64</em>' }), inp, out),
-      h('div', { class: 'hs-card' }, h('div', { class: 'hs-lbl', html: icon('investing') + 'The magic of compounding <a href="#/c/sip">Open SIP calculator →</a>' }), meta, svg,
+      h('div', { class: 'hs-card' }, h('div', { class: 'hs-lbl', html: icon('investing') + 'The magic of compounding <a href="' + UC.url('/c/sip') + '\">Open SIP calculator →</a>' }), meta, svg,
         h('div', { class: 'hs-sliders' }, h('label', {}, h('span', { text: 'Years' }), yrs), h('label', {}, h('span', { text: 'Return' }), rate))));
   }
   function stat(n, l) { return h('div', { class: 'stat', html: '<b>' + n + '</b><span>' + l + '</span>' }); }
@@ -194,7 +213,7 @@
     return h('section', { class: 'sec' }, h('div', { class: 'sec-head', html: '<h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') }), body);
   }
   function featureCard(d) {
-    return h('a', { class: 'feature', href: '#/c/' + d.id, style: '--h:' + UC.catById[d.cat].hue, html: monogram(d, true) + '<b>' + esc(d.name) + '</b><span>' + esc(d.desc || '') + '</span><em>' + esc(UC.catById[d.cat].name) + icon('arrow') + '</em>' });
+    return h('a', { class: 'feature', href: UC.url('/c/') + d.id, style: '--h:' + UC.catById[d.cat].hue, html: monogram(d, true) + '<b>' + esc(d.name) + '</b><span>' + esc(d.desc || '') + '</span><em>' + esc(UC.catById[d.cat].name) + icon('arrow') + '</em>' });
   }
 
   function renderCategory(id) {
@@ -202,7 +221,7 @@
     document.title = c.name + ' — Ultimate Calculator';
     const list = UC.inCat(id);
     $('#view').append(
-      h('section', { class: 'page-head', style: '--h:' + c.hue, html: '<span class="cat-ico lg">' + icon(c.icon) + '</span><div><div class="crumb"><a href="#/">Home</a> / Categories</div><h1>' + esc(c.name) + '</h1><p>' + esc(c.blurb) + ' · ' + list.length + ' calculators</p></div>' }),
+      h('section', { class: 'page-head', style: '--h:' + c.hue, html: '<span class="cat-ico lg">' + icon(c.icon) + '</span><div><div class="crumb"><a href="' + UC.url('/') + '\">Home</a> / Categories</div><h1>' + esc(c.name) + '</h1><p>' + esc(c.blurb) + ' · ' + list.length + ' calculators</p></div>' }),
       h('div', { class: 'tile-grid' }, list.map(calcTile))
     );
   }
@@ -212,7 +231,7 @@
     const view = $('#view');
     const filter = h('input', { class: 'filter', placeholder: 'Filter ' + UC.calcs.length + ' calculators…', type: 'search' });
     const wrap = h('div');
-    view.append(h('section', { class: 'page-head', html: '<span class="cat-ico lg">' + icon('grid') + '</span><div><div class="crumb"><a href="#/">Home</a></div><h1>All calculators</h1><p>' + UC.calcs.length + ' calculators across ' + UC.cats.length + ' categories, A–Z</p></div>' }), filter, wrap);
+    view.append(h('section', { class: 'page-head', html: '<span class="cat-ico lg">' + icon('grid') + '</span><div><div class="crumb"><a href="' + UC.url('/') + '\">Home</a></div><h1>All calculators</h1><p>' + UC.calcs.length + ' calculators across ' + UC.cats.length + ' categories, A–Z</p></div>' }), filter, wrap);
     function draw() {
       const q = filter.value.trim();
       const list = q ? UC.search(q, 500) : UC.calcs.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -229,8 +248,8 @@
   function renderFavs() {
     document.title = 'Favorites — Ultimate Calculator';
     const list = state.favs.map((id) => UC.byId[id]).filter(Boolean);
-    $('#view').append(h('section', { class: 'page-head', html: '<span class="cat-ico lg">' + icon('star') + '</span><div><div class="crumb"><a href="#/">Home</a></div><h1>Favorites</h1><p>' + (list.length ? list.length + ' saved calculators' : 'Tap the ★ on any calculator to pin it here.') + '</p></div>' }),
-      list.length ? h('div', { class: 'tile-grid' }, list.map(calcTile)) : h('div', { class: 'empty', html: icon('star') + '<p>No favorites yet. Explore and star the calculators you love.</p><a class="btn" href="#/all">Browse calculators</a>' }));
+    $('#view').append(h('section', { class: 'page-head', html: '<span class="cat-ico lg">' + icon('star') + '</span><div><div class="crumb"><a href="' + UC.url('/') + '\">Home</a></div><h1>Favorites</h1><p>' + (list.length ? list.length + ' saved calculators' : 'Tap the ★ on any calculator to pin it here.') + '</p></div>' }),
+      list.length ? h('div', { class: 'tile-grid' }, list.map(calcTile)) : h('div', { class: 'empty', html: icon('star') + '<p>No favorites yet. Explore and star the calculators you love.</p><a class="btn" href="' + UC.url('/all') + '\">Browse calculators</a>' }));
   }
 
   function defaultValue(inp) {
@@ -258,14 +277,14 @@
     const view = $('#view');
     const fav = state.favs.includes(def.id);
     const head = h('section', { class: 'calc-head', style: '--h:' + cat.hue },
-      h('div', { class: 'crumb', html: '<a href="#/">Home</a> / <a href="#/cat/' + cat.id + '">' + esc(cat.name) + '</a>' }),
+      h('div', { class: 'crumb', html: '<a href="' + UC.url('/') + '\">Home</a> / <a href="' + UC.url('/cat/') + cat.id + '">' + esc(cat.name) + '</a>' }),
       h('div', { class: 'calc-title' },
         h('span', { html: monogram(def, true) }),
         h('div', { class: 'ct-text' }, h('h1', { text: def.name }), h('p', { text: def.desc || '' })),
         h('div', { class: 'actions' },
           h('button', { class: 'icon-btn' + (fav ? ' on' : ''), title: 'Favorite', 'aria-label': 'Toggle favorite', onclick: (e) => toggleFav(def.id, e.currentTarget), html: icon('star') }),
           def.render ? null : h('button', { class: 'icon-btn', title: 'Copy shareable link', 'aria-label': 'Share', onclick: () => share(), html: icon('share') }),
-          def.render ? null : h('button', { class: 'icon-btn', title: 'Reset to defaults', 'aria-label': 'Reset', onclick: () => { state.cur && (state.cur.prev = {}); go('#/c/' + def.id); }, html: icon('reset') }),
+          def.render ? null : h('button', { class: 'icon-btn', title: 'Reset to defaults', 'aria-label': 'Reset', onclick: () => { state.cur && (state.cur.prev = {}); go(UC.url('/c/') + def.id); }, html: icon('reset') }),
           h('button', { class: 'icon-btn', title: 'Print / save as PDF', 'aria-label': 'Print', onclick: () => window.print(), html: icon('print') })
         )
       )
@@ -471,8 +490,8 @@
       const def = inp.type === 'toggle' ? (defaultValue(inp) ? '1' : '0') : String(defaultValue(inp));
       if (String(raw) !== def) parts.push(encodeURIComponent(inp.id) + '=' + encodeURIComponent(raw));
     }
-    const hash = '#/c/' + cur.def.id + (parts.length ? '?' + parts.join('&') : '');
-    if (location.hash !== hash) {
+    const hash = UC.url('/c/') + cur.def.id + (parts.length ? '?' + parts.join('&') : '');
+    if (UC.here() !== hash) {
       try { history.replaceState(null, '', hash); } catch (e) {  }
     }
   }
@@ -691,7 +710,7 @@
       let v = null;
       try { v = UC.expr.eval(q); } catch (e) {  }
       if (typeof v === 'number' && !isNaN(v)) {
-        const a = h('a', { class: 'pal-item pal-math', href: '#/c/scientific?e=' + encodeURIComponent(q), html: '<span class="mono" style="--h:42">=</span><div><b>' + esc(UC.expr.show(v)) + '</b><span>' + esc(q) + ' · open in Scientific Calculator</span></div>' + icon('arrow') });
+        const a = h('a', { class: 'pal-item pal-math', href: UC.url('/c/scientific?e=') + encodeURIComponent(q), html: '<span class="mono" style="--h:42">=</span><div><b>' + esc(UC.expr.show(v)) + '</b><span>' + esc(q) + ' · open in Scientific Calculator</span></div>' + icon('arrow') });
         a.addEventListener('click', () => closePalette());
         box.append(h('div', { class: 'pal-label', text: 'Quick answer' }), a);
         if (palList.length) box.append(h('div', { class: 'pal-label', text: 'Calculators' }));
@@ -709,7 +728,7 @@
     palSel = Math.min(palSel, palList.length - 1);
     if (!q.trim()) box.append(h('div', { class: 'pal-label', text: state.recents.length ? 'Recent & popular' : 'Popular' }));
     palList.forEach((d, i) => {
-      const a = h('a', { class: 'pal-item' + (i === palSel ? ' sel' : ''), href: '#/c/' + d.id, html: monogram(d) + '<div><b>' + esc(d.name) + '</b><span>' + esc(UC.catById[d.cat].name) + ' · ' + esc(d.desc || '') + '</span></div>' + icon('arrow') });
+      const a = h('a', { class: 'pal-item' + (i === palSel ? ' sel' : ''), href: UC.url('/c/') + d.id, html: monogram(d) + '<div><b>' + esc(d.name) + '</b><span>' + esc(UC.catById[d.cat].name) + ' · ' + esc(d.desc || '') + '</span></div>' + icon('arrow') });
       a.addEventListener('click', () => closePalette());
       a.addEventListener('mousemove', () => { if (palSel !== i) { palSel = i; $$('.pal-item', box).forEach((x, j) => x.classList.toggle('sel', j === i)); } });
       box.append(a);
@@ -720,9 +739,9 @@
     else if (e.key === 'ArrowUp') { palSel = Math.max(0, palSel - 1); e.preventDefault(); }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      if (state.palMath) { const q = state.palMath; closePalette(); go('#/c/scientific?e=' + encodeURIComponent(q)); }
-      else if (palList[palSel]) { closePalette(); go('#/c/' + palList[palSel].id); }
-      else { const q = $('#palInput').value; closePalette(); go('#/c/scientific?e=' + encodeURIComponent(q)); }
+      if (state.palMath) { const q = state.palMath; closePalette(); go(UC.url('/c/scientific?e=') + encodeURIComponent(q)); }
+      else if (palList[palSel]) { closePalette(); go(UC.url('/c/') + palList[palSel].id); }
+      else { const q = $('#palInput').value; closePalette(); go(UC.url('/c/scientific?e=') + encodeURIComponent(q)); }
       return;
     } else if (e.key === 'Escape') { closePalette(); return; } else return;
     $$('.pal-item').forEach((x, j) => x.classList.toggle('sel', j === palSel));
@@ -799,12 +818,16 @@
       const tag = (e.target.tagName || '').toLowerCase();
       if (e.key === '/' && !/input|textarea|select/.test(tag) && !e.target.isContentEditable && !(state.cur && state.cur.def.keyboard)) { e.preventDefault(); openPalette(); }
     });
-    window.addEventListener('hashchange', route);
+    if (UC.paths) {
+      upgradeHash();
+      document.addEventListener('click', followLink);
+      window.addEventListener('popstate', () => { upgradeHash(); route(); });
+    } else window.addEventListener('hashchange', route);
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (UC.settings.theme === 'system') { applyTheme(); route(); } });
     route();
     document.body.classList.add('ready');
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !/claude|artifact/.test(location.hostname)) {
-      navigator.serviceWorker.register('sw.js').catch(() => {  });
+      navigator.serviceWorker.register(UC.paths ? '/sw.js' : 'sw.js').catch(() => {  });
     }
   }
 
