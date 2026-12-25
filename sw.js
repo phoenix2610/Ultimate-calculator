@@ -1,4 +1,4 @@
-const CACHE = 'uc-v4';
+const CACHE = 'uc-v5';
 const CORE = [
   './', 'index.html', 'css/app.css', 'css/simple.css', 'js/core/icons.js', 'manifest.webmanifest', 'assets/icon.svg', 'vendor/chart.umd.min.js',
   'js/core/util.js', 'js/core/expr.js', 'js/core/registry.js', 'js/core/charts.js', 'js/app.js',

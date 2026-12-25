@@ -1,4 +1,4 @@
-# Ultimate Calculator
+# 324 Calculators
 
 **Live at [www.324calculators.online](https://www.324calculators.online)**
 

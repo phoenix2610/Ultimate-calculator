@@ -49,17 +49,17 @@ function page({ url, title, desc, body, crumbs, noindex }) {
   const d = desc ? esc(desc) : homeDesc;
   const ld = crumbs
     ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) }
-    : { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ultimate Calculator', url: SITE + '/' };
+    : { '@context': 'https://schema.org', '@type': 'WebSite', name: '324 Calculators', alternateName: ['324calculators.online'], url: SITE + '/' };
   const head = [
     noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${full}">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${d}">`,
     `<meta property="og:url" content="${full}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Ultimate Calculator">',
+    '<meta property="og:site_name" content="324 Calculators">',
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
   ].join('\n  ');
-  let s = replaceOnce(base, '<title>Ultimate Calculator</title>', `<title>${esc(title)}</title>`);
+  let s = replaceOnce(base, '<title>324 Calculators</title>', `<title>${esc(title)}</title>`);
   s = replaceOnce(s, `<meta name="description" content="${homeDesc}">`, `<meta name="description" content="${d}">`);
   s = replaceOnce(s, '</head>', `  ${head}\n</head>`);
   s = replaceOnce(s, '<main id="view" class="view"></main>', `<main id="view" class="view">${body}</main>`);
@@ -77,11 +77,11 @@ for (const f of ['assets', 'css', 'js', 'vendor', 'manifest.webmanifest', 'sw.js
 }
 
 const cats = UC.cats.filter((c) => UC.inCat(c.id).length);
-const suffix = ' — Ultimate Calculator';
+const suffix = ' — 324 Calculators';
 
 page({
   url: '/',
-  title: `Ultimate Calculator — ${UC.calcs.length} free online calculators & converters`,
+  title: '324 Calculators — Free online calculators & converters',
   body: '<h1>What do you want to calculate?</h1>' + cats.map((c) => `<h2>${link('/cat/' + c.id, c.name)}</h2><p>${esc(c.blurb)}</p>`).join('') + `<p>${link('/all', `Browse all ${UC.calcs.length} calculators`)}</p>`
 });
 page({

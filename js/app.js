@@ -148,7 +148,7 @@
   }
 
   function renderHome() {
-    document.title = 'Ultimate Calculator — ' + UC.calcs.length + ' free online calculators & converters';
+    document.title = '324 Calculators — Free online calculators & converters';
     const view = $('#view');
     view.append(h('section', { class: 'hero' },
       h('h1', { text: 'What do you want to calculate?' }),
@@ -218,7 +218,7 @@
 
   function renderCategory(id) {
     const c = UC.catById[id];
-    document.title = c.name + ' — Ultimate Calculator';
+    document.title = c.name + ' — 324 Calculators';
     const list = UC.inCat(id);
     $('#view').append(
       h('section', { class: 'page-head', style: '--h:' + c.hue, html: '<span class="cat-ico lg">' + icon(c.icon) + '</span><div><div class="crumb"><a href="' + UC.url('/') + '\">Home</a> / Categories</div><h1>' + esc(c.name) + '</h1><p>' + esc(c.blurb) + ' · ' + list.length + ' calculators</p></div>' }),
@@ -227,7 +227,7 @@
   }
 
   function renderAll() {
-    document.title = 'All calculators — Ultimate Calculator';
+    document.title = 'All calculators — 324 Calculators';
     const view = $('#view');
     const filter = h('input', { class: 'filter', placeholder: 'Filter ' + UC.calcs.length + ' calculators…', type: 'search' });
     const wrap = h('div');
@@ -246,7 +246,7 @@
   }
 
   function renderFavs() {
-    document.title = 'Favorites — Ultimate Calculator';
+    document.title = 'Favorites — 324 Calculators';
     const list = state.favs.map((id) => UC.byId[id]).filter(Boolean);
     $('#view').append(h('section', { class: 'page-head', html: '<span class="cat-ico lg">' + icon('star') + '</span><div><div class="crumb"><a href="' + UC.url('/') + '\">Home</a></div><h1>Favorites</h1><p>' + (list.length ? list.length + ' saved calculators' : 'Tap the ★ on any calculator to pin it here.') + '</p></div>' }),
       list.length ? h('div', { class: 'tile-grid' }, list.map(calcTile)) : h('div', { class: 'empty', html: icon('star') + '<p>No favorites yet. Explore and star the calculators you love.</p><a class="btn" href="' + UC.url('/all') + '\">Browse calculators</a>' }));
@@ -270,7 +270,7 @@
   function optLab(o) { return Array.isArray(o) ? o[1] : o; }
 
   function renderCalc(def, params) {
-    document.title = def.name + ' — Ultimate Calculator';
+    document.title = def.name + ' — 324 Calculators';
     state.recents = [def.id].concat(state.recents.filter((x) => x !== def.id)).slice(0, 16);
     UC.store.set('recents', state.recents);
     const cat = UC.catById[def.cat];

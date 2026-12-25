@@ -1,6 +1,6 @@
 {
-  "name": "Ultimate Calculator",
-  "short_name": "Calculator",
+  "name": "324 Calculators",
+  "short_name": "324 Calc",
   "description": "Every calculation, exquisitely crafted — finance, health, math, science, conversions and more.",
   "start_url": "./",
   "display": "standalone",
